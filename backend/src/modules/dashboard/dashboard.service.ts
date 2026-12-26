@@ -8,6 +8,7 @@ import type {
   AggregationTransaction,
   CategoryBucketSummary,
   DashboardSummary,
+  MonthlyInvestmentItem,
 } from './dashboard.types.js';
 
 function monthKey(date: Date): string {
@@ -89,10 +90,29 @@ function calculateSavingsRate(
   return Math.round(((income - expense) / income) * 100);
 }
 
+/** Investment totals for the last N months (oldest first), including empty months. */
+function buildMonthlyInvestments(
+  transactions: AggregationTransaction[],
+  months: number,
+  from: Date = new Date(),
+): MonthlyInvestmentItem[] {
+  const items: MonthlyInvestmentItem[] = [];
+  for (let offset = months - 1; offset >= 0; offset -= 1) {
+    const month = monthKey(
+      new Date(Date.UTC(from.getUTCFullYear(), from.getUTCMonth() - offset, 1)),
+    );
+    items.push({
+      month,
+      amount: Math.round(sumAmounts(transactions, 'investments', month) * 100) / 100,
+    });
+  }
+  return items;
+}
+
 export class DashboardService {
   constructor(private readonly transactions = transactionsRepository) {}
 
-  async getSummary(userId: string): Promise<DashboardSummary> {
+  async getSummary(userId: string, months = 6): Promise<DashboardSummary> {
     const rows = await this.transactions.findAllWithCategoryForUser(userId);
     const transactions: AggregationTransaction[] = rows.map((row) => ({
       amount: Number(row.amount),
@@ -116,6 +136,7 @@ export class DashboardService {
       ),
       savingsRate: calculateSavingsRate(transactions, currentMonth),
       assetAllocation: buildAssetAllocation(transactions),
+      monthlyInvestments: buildMonthlyInvestments(transactions, months, now),
     };
   }
 }

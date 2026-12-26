@@ -21,7 +21,7 @@ const Dashboard = () => {
       <DashboardStashesRow />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
-        <GlassCard className="lg:col-span-2">
+        <GlassCard className="lg:col-span-3">
           <div className="flex justify-between items-center mb-4">
             <h3 className="font-semibold text-lg">{strings.recentTransactions}</h3>
             <Link to={paths.transactions} className="text-sm text-accent font-medium no-underline hover:underline">
@@ -53,35 +53,6 @@ const Dashboard = () => {
             ) : (
               <p className="text-center text-body-muted py-8">No entries yet</p>
             )}
-          </div>
-        </GlassCard>
-
-        <GlassCard>
-          <h3 className="font-semibold text-lg mb-4">{strings.finScore}</h3>
-          <div className="flex flex-col items-center justify-center py-4">
-            <div className="relative w-32 h-32 flex-center">
-              <svg style={{ width: '100%', height: '100%', transform: 'rotate(-90deg)' }}>
-                <circle cx="64" cy="64" r="58" stroke="currentColor" strokeWidth="8" fill="transparent" className="text-secondary" />
-                <circle
-                  cx="64"
-                  cy="64"
-                  r="58"
-                  stroke="currentColor"
-                  strokeWidth="8"
-                  fill="transparent"
-                  strokeDasharray="364.4"
-                  strokeDashoffset="72.8"
-                  className="text-accent transition-all"
-                />
-              </svg>
-              <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-                <span className="text-3xl font-bold">80</span>
-                <span className="text-xs text-body-muted uppercase tracking-widest font-bold">Health</span>
-              </div>
-            </div>
-            <p className="text-center text-sm text-body-muted mt-4 px-4">
-              Great job! Your piggy bank is looking lovely this month.
-            </p>
           </div>
         </GlassCard>
       </div>

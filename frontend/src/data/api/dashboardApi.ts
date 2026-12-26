@@ -3,7 +3,9 @@ import type { ApiResult } from '../../modules/auth/types/authTypes';
 import type { DashboardSummary } from '../models/dashboard/types/dashboardTypes';
 
 export const dashboardApi = {
-  getSummary() {
-    return httpClient<ApiResult<{ summary: DashboardSummary }>>('/dashboard/summary');
+  getSummary(months: 6 | 12 = 6) {
+    return httpClient<ApiResult<{ summary: DashboardSummary }>>(
+      `/dashboard/summary?months=${months}`,
+    );
   },
 };

@@ -13,6 +13,7 @@ import { tokenStorage } from "../api/tokenStorage";
 import { setUnauthorizedHandler } from "../api/httpClient";
 import {
   unwrapApiResult,
+  type AuthResponse,
   type LoginCredentials,
   type PublicUserDetails,
   type RegisterCredentials,
@@ -29,45 +30,42 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-function applySession(user: PublicUserDetails, accessToken: string) {
-  tokenStorage.set(accessToken);
-  return user;
-}
-
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<PublicUserDetails | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const refreshPromiseRef = useRef<Promise<string | null> | null>(null);
+
+  const startSession = useCallback((data: AuthResponse): PublicUserDetails => {
+    tokenStorage.set(data.accessToken);
+    setUser(data.user);
+    return data.user;
+  }, []);
 
   const clearSession = useCallback(() => {
     tokenStorage.clear();
     setUser(null);
   }, []);
 
-  const refreshSession = useCallback(async (): Promise<string | null> => {
-    //returns the ongoing promise if there is one
-    if (refreshPromiseRef.current) {
-      return refreshPromiseRef.current;
+  const refreshSession = useCallback((): Promise<string | null> => {
+    // Share the in-flight refresh instead of starting another one.
+    if (!refreshPromiseRef.current) {
+      refreshPromiseRef.current = authApi
+        .refresh()
+        .then((result) => {
+          const data = unwrapApiResult(result);
+          startSession(data);
+          return data.accessToken;
+        })
+        .catch(() => {
+          clearSession();
+          return null;
+        })
+        .finally(() => {
+          refreshPromiseRef.current = null;
+        });
     }
-
-    //if not, start a new one
-    refreshPromiseRef.current = (async () => {
-      try {
-        const result = await authApi.refresh();
-        const data = unwrapApiResult(result);
-        setUser(applySession(data.user, data.accessToken));
-        return data.accessToken;
-      } catch {
-        clearSession();
-        return null;
-      } finally {
-        //once done or failed, clear the promise
-        refreshPromiseRef.current = null;
-      }
-    })();
-
     return refreshPromiseRef.current;
-  }, [clearSession]);
+  }, [startSession, clearSession]);
 
   useEffect(() => {
     setUnauthorizedHandler(refreshSession);
@@ -75,25 +73,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let cancelled = false;
-
-    async function setUserAndToken() {
+    async function loadUser() {
       try {
         const token = await refreshSession();
         if (cancelled || !token) return;
 
         const result = await authApi.me();
-        if (!cancelled) {
-          setUser(unwrapApiResult(result).user);
-        }
-      } catch(err) {
-        console.error('Error during loading user details', err);
-      }
-      finally {
+        if (!cancelled) setUser(unwrapApiResult(result).user);
+      } catch (err) {
+        console.error("Error during loading user details", err);
+      } finally {
         if (!cancelled) setIsLoading(false);
       }
     }
 
-    setUserAndToken();
+    loadUser();
     return () => {
       cancelled = true;
     };
@@ -101,20 +95,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(
     async (credentials: LoginCredentials): Promise<PublicUserDetails> => {
-      const data = unwrapApiResult(await authApi.login(credentials));
-      setUser(applySession(data.user, data.accessToken));
-      return data.user;
+      const result = await authApi.login(credentials);
+      const data = unwrapApiResult(result);
+      return startSession(data);
     },
-    [],
+    [startSession],
   );
 
   const register = useCallback(
     async (credentials: RegisterCredentials): Promise<PublicUserDetails> => {
-      const data = unwrapApiResult(await authApi.register(credentials));
-      setUser(applySession(data.user, data.accessToken));
-      return data.user;
+      const result = await authApi.register(credentials);
+      const data = unwrapApiResult(result);
+      return startSession(data);
     },
-    [],
+    [startSession],
   );
 
   const logout = useCallback(async () => {

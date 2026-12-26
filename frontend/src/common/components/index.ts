@@ -15,3 +15,4 @@ export { StashCard } from './StashCard';
 
 
 
+export { ConfirmModal } from './ConfirmModal';

@@ -1,5 +1,6 @@
 import React from 'react';
-import { Pencil } from 'lucide-react';
+import { Lock, Pencil, Unlock } from 'lucide-react';
+import { ActionMenu } from '../../../common/components/ActionMenu';
 import type { SavingsGoal } from '../../../data/models/goals/types/goalTypes';
 import { strings } from '../../../common/texts/strings';
 import { formatInr } from './savingsMetrics';
@@ -7,16 +8,21 @@ import { formatInr } from './savingsMetrics';
 interface GoalProgressCardProps {
   goal: SavingsGoal;
   onEdit?: () => void;
+  onToggleClosed?: () => void;
+  highlighted?: boolean;
 }
 
-export const GoalProgressCard: React.FC<GoalProgressCardProps> = ({ goal, onEdit }) => {
+export const GoalProgressCard: React.FC<GoalProgressCardProps> = ({ goal, onEdit, onToggleClosed, highlighted }) => {
   const percent = goal.progressPercent;
   const remaining = goal.remaining;
   const monthly = goal.monthlyContribution;
   const isClosed = (goal.status ?? 'active') === 'closed';
 
   return (
-    <div className={`savings-goal-card ${isClosed ? 'savings-goal-card-muted' : ''}`}>
+    <div
+      id={`goal-${goal.id}`}
+      className={`savings-goal-card ${isClosed ? 'savings-goal-card-muted' : ''} ${highlighted ? 'ring-2 ring-accent' : ''}`}
+    >
       <div className="flex items-start justify-between gap-3 mb-3">
         <div className="min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
@@ -39,15 +45,25 @@ export const GoalProgressCard: React.FC<GoalProgressCardProps> = ({ goal, onEdit
             </span>
           )}
           <span className="text-accent font-bold text-sm">{percent}%</span>
-          {onEdit && (
-            <button
-              type="button"
-              className="p-1.5 rounded-lg hover:bg-white text-slate-400 hover:text-accent transition-colors border-none bg-transparent cursor-pointer"
-              aria-label={`${strings.savingsEditGoal}: ${goal.name}`}
-              onClick={onEdit}
-            >
-              <Pencil size={16} />
-            </button>
+          {(onEdit || onToggleClosed) && (
+            <ActionMenu
+              ariaLabel={`${strings.savingsGoalOptions}: ${goal.name}`}
+              items={[
+                ...(onEdit
+                  ? [{ id: 'edit', label: strings.savingsEditGoal, icon: Pencil, onClick: onEdit }]
+                  : []),
+                ...(onToggleClosed
+                  ? [
+                      {
+                        id: 'toggle-closed',
+                        label: isClosed ? strings.savingsReopenGoal : strings.savingsCloseGoal,
+                        icon: isClosed ? Unlock : Lock,
+                        onClick: onToggleClosed,
+                      },
+                    ]
+                  : []),
+              ]}
+            />
           )}
         </div>
       </div>

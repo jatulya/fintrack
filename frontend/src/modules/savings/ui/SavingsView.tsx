@@ -2,15 +2,18 @@ import React, { useEffect, useState } from 'react';
 import { useApp } from '../../../data/api/AppContext';
 import { dashboardApi } from '../../../data/api/dashboardApi';
 import { unwrapApiResult } from '../../auth/types/authTypes';
-import type { AssetAllocationItem } from '../../../data/models/dashboard/types/dashboardTypes';
+import type { AssetAllocationItem, MonthlyInvestmentItem } from '../../../data/models/dashboard/types/dashboardTypes';
 import { GlassCard } from '../../../common/components/GlassCard';
 import { AssetAllocationCard } from './AssetAllocationCard';
+import { MonthlyInvestmentsCard } from './MonthlyInvestmentsCard';
 import { SavingsGoalsPanel } from './SavingsGoalsPanel';
 import { SavingsKpiBar } from './SavingsKpiBar';
 
 export const SavingsView: React.FC = () => {
   const { goals, goalMetrics, isLoading, transactionsRevision } = useApp();
   const [allocation, setAllocation] = useState<AssetAllocationItem[]>([]);
+  const [monthlyInvestments, setMonthlyInvestments] = useState<MonthlyInvestmentItem[]>([]);
+  const [investmentMonths, setInvestmentMonths] = useState<6 | 12>(6);
   const [allocationLoading, setAllocationLoading] = useState(true);
 
   useEffect(() => {
@@ -18,15 +21,18 @@ export const SavingsView: React.FC = () => {
     setAllocationLoading(true);
 
     dashboardApi
-      .getSummary()
+      .getSummary(investmentMonths)
       .then((result) => {
         if (!cancelled) {
-          setAllocation(unwrapApiResult(result).summary.assetAllocation ?? []);
+          const summary = unwrapApiResult(result).summary;
+          setAllocation(summary.assetAllocation ?? []);
+          setMonthlyInvestments(summary.monthlyInvestments ?? []);
         }
       })
       .catch(() => {
         if (!cancelled) {
           setAllocation([]);
+          setMonthlyInvestments([]);
         }
       })
       .finally(() => {
@@ -38,7 +44,7 @@ export const SavingsView: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [transactionsRevision]);
+  }, [transactionsRevision, investmentMonths]);
 
   if (isLoading && goals.length === 0) {
     return (
@@ -54,7 +60,15 @@ export const SavingsView: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] gap-6 md:gap-8 items-start">
         <SavingsGoalsPanel goals={goals} />
-        <AssetAllocationCard items={allocation} isLoading={allocationLoading} />
+        <div>
+          <AssetAllocationCard items={allocation} isLoading={allocationLoading} />
+          <MonthlyInvestmentsCard
+            items={monthlyInvestments}
+            months={investmentMonths}
+            onMonthsChange={setInvestmentMonths}
+            isLoading={allocationLoading}
+          />
+        </div>
       </div>
     </div>
   );

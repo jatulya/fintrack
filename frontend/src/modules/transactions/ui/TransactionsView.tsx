@@ -5,7 +5,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Search,
   ArrowUpDown,
@@ -21,8 +21,11 @@ import {
   Play,
   Pencil,
   Pause,
+  Target,
 } from 'lucide-react';
 import { GlassCard } from '../../../common/components/GlassCard';
+import { paths } from '../../../common/routes/paths';
+import { ConfirmModal } from '../../../common/components/ConfirmModal';
 import { ActionMenu } from '../../../common/components/ActionMenu';
 import { SelectField } from '../../../common/components/InputField';
 import { useApp } from '../../../data/api/AppContext';
@@ -89,10 +92,26 @@ export const TransactionsView: React.FC = () => {
     deleteTransaction,
     transactionsRevision,
     recurringPayments,
+    goals,
     processDueRecurringPayments,
     updateRecurringPayment,
     deleteRecurringPayment,
   } = useApp();
+
+  const navigate = useNavigate();
+  const [pendingConfirm, setPendingConfirm] = useState<{
+    title: string;
+    message: string;
+    confirmText: string;
+    run: () => Promise<void>;
+  } | null>(null);
+  const goalIdByRecurringId = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const goal of goals) {
+      for (const linked of goal.recurringPayments) map.set(linked.id, goal.id);
+    }
+    return map;
+  }, [goals]);
 
   const [activeTab, setActiveTab] = useState<PaymentsTab>('normal');
   const [showImportModal, setShowImportModal] = useState(false);
@@ -298,45 +317,48 @@ export const TransactionsView: React.FC = () => {
     }
   };
 
-  const handleDelete = async (id: string) => {
-    if (!window.confirm('Are you sure you want to delete this transaction?')) return;
-    try {
-      await deleteTransaction(id);
-      setTransactions((prev) => prev.filter((t) => t.id !== id));
-    } catch (err) {
-      alert(err instanceof Error ? err.message : 'Failed to delete transaction');
-    }
+  const handleDelete = (id: string) => {
+    setPendingConfirm({
+      title: 'Delete transaction',
+      message: 'Are you sure you want to delete this transaction? This cannot be undone.',
+      confirmText: 'Delete',
+      run: async () => {
+        await deleteTransaction(id);
+        setTransactions((prev) => prev.filter((t) => t.id !== id));
+      },
+    });
   };
 
-  const handleToggleRecurring = async (payment: RecurringPayment) => {
+  const handleToggleRecurring = (payment: RecurringPayment) => {
     const nextActive = !payment.isActive;
     const actionLabel = nextActive ? 'resume' : 'pause';
-    if (!window.confirm(`Are you sure you want to ${actionLabel} this recurring payment?`)) return;
-
-    setTogglingRecurringId(payment.id);
-    try {
-      await updateRecurringPayment(payment.id, { isActive: nextActive });
-    } catch (err) {
-      alert(err instanceof Error ? err.message : `Failed to ${actionLabel} recurring payment`);
-    } finally {
-      setTogglingRecurringId(null);
-    }
+    setPendingConfirm({
+      title: `${nextActive ? 'Resume' : 'Pause'} recurring payment`,
+      message: `Are you sure you want to ${actionLabel} this recurring payment?`,
+      confirmText: nextActive ? 'Resume' : 'Pause',
+      run: async () => {
+        setTogglingRecurringId(payment.id);
+        try {
+          await updateRecurringPayment(payment.id, { isActive: nextActive });
+        } finally {
+          setTogglingRecurringId(null);
+        }
+      },
+    });
   };
 
-  const handleDeleteRecurring = async (payment: RecurringPayment) => {
-    if (
-      !window.confirm(
-        'Delete this recurring payment? Past transactions will stay; nothing new will be added going forward.',
-      )
-    ) {
-      return;
-    }
-
-    try {
-      await deleteRecurringPayment(payment.id);
-    } catch (err) {
-      alert(err instanceof Error ? err.message : 'Failed to delete recurring payment');
-    }
+  const handleDeleteRecurring = (payment: RecurringPayment) => {
+    const linkedGoal = goals.find((goal) =>
+      goal.recurringPayments.some((linked) => linked.id === payment.id),
+    );
+    setPendingConfirm({
+      title: 'Delete recurring payment',
+      message: `Past transactions will stay; nothing new will be added going forward.${
+        linkedGoal ? ` The goal "${linkedGoal.name}" will stop counting it.` : ''
+      }`,
+      confirmText: 'Delete',
+      run: () => deleteRecurringPayment(payment.id),
+    });
   };
 
   const handleProcessDue = async () => {
@@ -705,6 +727,14 @@ export const TransactionsView: React.FC = () => {
                               onClick: () => setEditingRecurring(payment),
                             },
                             {
+                              id: 'show-goal',
+                              label: strings.recurringShowGoal,
+                              icon: Target,
+                              disabled: !goalIdByRecurringId.has(payment.id),
+                              onClick: () =>
+                                navigate(`${paths.savings}?goal=${goalIdByRecurringId.get(payment.id)}`),
+                            },
+                            {
                               id: 'toggle',
                               label: payment.isActive
                                 ? strings.pauseRecurringPayment
@@ -730,6 +760,16 @@ export const TransactionsView: React.FC = () => {
             </table>
           </div>
         </GlassCard>
+      )}
+
+      {pendingConfirm && (
+        <ConfirmModal
+          title={pendingConfirm.title}
+          message={pendingConfirm.message}
+          confirmText={pendingConfirm.confirmText}
+          onConfirm={pendingConfirm.run}
+          onClose={() => setPendingConfirm(null)}
+        />
       )}
 
       {showImportModal && (

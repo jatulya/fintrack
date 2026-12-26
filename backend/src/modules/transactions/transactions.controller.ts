@@ -80,9 +80,9 @@ export class TransactionsController {
     }
   };
 
-  downloadImportTemplate = async (_req: Request, res: Response, next: NextFunction): Promise<void> => {
+  downloadImportTemplate = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const buffer = transactionImportService.getTemplateBuffer();
+      const buffer = await transactionImportService.getTemplateBuffer(req.user!.sub);
       res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
       res.setHeader('Content-Disposition', 'attachment; filename="transaction-import-template.xlsx"');
       res.send(buffer);

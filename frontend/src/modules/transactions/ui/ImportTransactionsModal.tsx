@@ -118,7 +118,7 @@ export const ImportTransactionsModal: React.FC<ImportTransactionsModalProps> = (
       <section>
         <h3 className="text-lg font-semibold text-white mb-2">Excel file format</h3>
         <p className="text-sm modal-label mb-4">
-          Use the first sheet with these column headers. Stash names and theme labels must already exist in Rose Wallet.
+          Use the first sheet with these column headers. Stash names and theme labels must already exist in Rose Wallet. The downloaded template has dropdowns for these columns, filled with your current data.
         </p>
 
         {isLoadingFormat ? (

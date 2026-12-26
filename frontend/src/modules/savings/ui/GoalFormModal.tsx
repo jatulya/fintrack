@@ -238,9 +238,14 @@ export const GoalFormModal: React.FC<GoalFormModalProps> = ({ onClose, goal }) =
                     <span className="min-w-0 flex-1">
                       <span className="block text-sm font-medium text-white truncate">{label}</span>
                       <span className="block text-xs text-white/70">
-                        {formatInr(payment.amount)} · {RECURRING_FREQUENCY_LABELS[payment.frequency]} ·{' '}
-                        {payment.accountName}
-                        {!payment.isActive ? ' · paused' : ''}
+                        {[
+                          formatInr(payment.amount),
+                          RECURRING_FREQUENCY_LABELS[payment.frequency],
+                          payment.accountName,
+                          payment.isActive ? '' : 'paused',
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
                       </span>
                     </span>
                     <button

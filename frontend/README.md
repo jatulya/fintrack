@@ -104,8 +104,18 @@ Stored in refreshPromise.current
 
 The purpose of the ref is therefore to keep track of an ongoing refresh operation and allow multiple parts of the application to wait for the same operation instead of starting multiple refresh requests.
 
+In `refreshSession`, a new promise is only created if `refreshPromiseRef.current` is empty. It is cleared in `.finally()`, so the next expiry starts a fresh refresh. If the refresh fails, `clearSession()` runs and the promise resolves to `null`.
+
+### Session helpers
+
+- `startSession(data)` - stores the access token and sets `user`. `login`, `register` and `refreshSession` all use it, so the session is applied in one place.
+- `clearSession()` - clears the stored token and sets `user` to `null`. Used on logout and when a refresh fails.
+
+#### Why are login, register and logout in AuthContext?
+They change session state (`user` and the token), which only the provider owns. Keeping them here avoids exposing `setUser` to the rest of the app. Things that don't touch the session (e.g. password reset) should not go in the context.
+
 #### Why are functions in AuthContext useCallback?
-`useCallback` keeps stable function references across re-renders so consumers don't re-run effects on every mount. These functions close over state setters, so they can't live outside the component like **applySession**.
+`useCallback` keeps stable function references across re-renders so consumers don't re-run effects on every mount. These functions close over state setters, so they have to be defined inside the component.
 
 ---
 

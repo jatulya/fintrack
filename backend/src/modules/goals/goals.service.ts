@@ -243,7 +243,9 @@ export class GoalsService {
     for (const row of rows) {
       const recurrings = recurringsByGoal.get(row.id) ?? [];
       const transactions = transactionsByGoal.get(row.id) ?? [];
-      const nextStatus = resolveStatus(recurrings, transactions);
+      // A closed goal stays closed until the user reopens it.
+      const nextStatus =
+        row.status === 'closed' ? 'closed' : resolveStatus(recurrings, transactions);
 
       let statusRow = row;
       if (row.status !== nextStatus) {
@@ -317,7 +319,9 @@ export class GoalsService {
       this.assertAssignableTransactions(userId, transactionIds, id),
     ]);
 
-    const status = resolveStatus(recurrings, transactions);
+    const status =
+      input.status ??
+      (existing.status === 'closed' ? 'closed' : resolveStatus(recurrings, transactions));
     const row = await this.repo.update(userId, id, input, status);
 
     if (input.recurringPaymentIds !== undefined) {

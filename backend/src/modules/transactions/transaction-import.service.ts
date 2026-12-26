@@ -8,7 +8,8 @@ import {
   setImportStatus,
   updateImportJob,
 } from './transaction-import.jobs.js';
-import { buildImportTemplateBuffer, parseTransactionExcel } from './transaction-import.parser.js';
+import { parseTransactionExcel } from './transaction-import.parser.js';
+import { buildImportTemplateBuffer } from './transaction-import.template.js';
 import type {
   ImportFormat,
   ParsedImportRow,
@@ -110,8 +111,17 @@ export class TransactionImportService {
     return TRANSACTION_IMPORT_FORMAT;
   }
 
-  getTemplateBuffer(): Buffer {
-    return buildImportTemplateBuffer();
+  /** Builds a per-user template whose Account/Category columns are dropdowns of the user's own data. */
+  async getTemplateBuffer(userId: string): Promise<Buffer> {
+    const [accounts, categories] = await Promise.all([
+      this.accountsRepo.findAllByUser(userId),
+      this.categoriesRepo.findAllByUser(userId),
+    ]);
+
+    return buildImportTemplateBuffer({
+      accountNames: accounts.map((account) => account.name.trim()).filter(Boolean),
+      categoryLabels: categories.map((category) => category.label.trim()).filter(Boolean),
+    });
   }
 
   startImport(userId: string, fileBuffer: Buffer): PublicImportJob {
