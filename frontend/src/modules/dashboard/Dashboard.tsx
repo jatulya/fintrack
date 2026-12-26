@@ -5,9 +5,10 @@ import { useState } from 'react';
 import { paths } from '../../common/routes/paths';
 import { strings } from '../../common/texts/strings';
 import { useApp } from '../../data/api/AppContext';
-import { AddTransactionModal } from '../transactions/ui/AddTransactionModal';
+import { TransactionFormModal } from '../transactions/ui/TransactionFormModal';
 import { DashboardStashesRow } from './DashboardStashesRow';
 import { TotalBalanceBanner } from './TotalBalanceBanner';
+import { formatCurrency } from '../../common/utils/currency';
 
 const Dashboard = () => {
   const { transactions } = useApp();
@@ -46,7 +47,7 @@ const Dashboard = () => {
                     </div>
                   </div>
                   <p className={`font-bold m-0 ${t.direction === 'received' ? 'text-increase' : 'text-decrease'}`}>
-                    {t.direction === 'received' ? '+' : '-'}₹{t.amount.toLocaleString()}
+                    {t.direction === 'received' ? '+' : '-'}{formatCurrency(t.amount)}
                   </p>
                 </div>
               ))
@@ -57,7 +58,7 @@ const Dashboard = () => {
         </GlassCard>
       </div>
 
-      {isAddModalOpen && <AddTransactionModal onClose={() => setIsAddModalOpen(false)} />}
+      {isAddModalOpen && <TransactionFormModal onClose={() => setIsAddModalOpen(false)} />}
 
       <button
         onClick={() => setIsAddModalOpen(true)}

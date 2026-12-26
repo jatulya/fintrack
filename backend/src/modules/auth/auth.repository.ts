@@ -3,7 +3,7 @@ import type { Profile, SupabaseAuthUser } from './auth.types.js';
 
 const PROFILES_TABLE = 'profiles';
 
-export class AuthRepository {
+class AuthRepository {
   async signUp(email: string, password: string, fullName?: string) {
     const { data, error } = await supabaseAdmin.auth.admin.createUser({
       email: email.toLowerCase(),

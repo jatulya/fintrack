@@ -132,7 +132,7 @@ function computePoolMetrics(goals: PublicGoal[]): GoalsPoolMetrics {
   };
 }
 
-export class GoalsService {
+class GoalsService {
   constructor(
     private readonly repo = goalsRepository,
     private readonly recurringRepo = recurringPaymentsRepository,

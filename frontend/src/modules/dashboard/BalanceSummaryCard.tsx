@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Gem, PiggyBank, type LucideIcon } from 'lucide-react';
+import { formatCurrency } from '../../common/utils/currency';
 
 interface BalanceSummaryCardProps {
   title: string;
@@ -27,7 +28,7 @@ export const BalanceSummaryCard = ({ title, amount, icon: Icon, footer }: Balanc
       </div>
     </div>
 
-    <p className="balance-summary-card-amount">₹{amount.toLocaleString()}</p>
+    <p className="balance-summary-card-amount">{formatCurrency(amount)}</p>
     <div className="balance-summary-card-footer">{footer}</div>
   </article>
 );

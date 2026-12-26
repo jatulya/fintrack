@@ -30,7 +30,7 @@ export interface PublicImportJob {
   completedAt: string | null;
 }
 
-export interface ImportFormatColumn {
+interface ImportFormatColumn {
   name: string;
   required: boolean;
   description: string;

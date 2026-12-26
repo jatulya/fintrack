@@ -1,7 +1,7 @@
 import type { Request, Response, NextFunction } from 'express';
 import { recurringPaymentsService } from './recurring-payments.service.js';
 
-export class RecurringPaymentsController {
+class RecurringPaymentsController {
   list = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const recurringPayments = await recurringPaymentsService.list(req.user!.sub);

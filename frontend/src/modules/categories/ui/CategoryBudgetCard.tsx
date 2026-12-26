@@ -4,7 +4,7 @@ import { Pencil } from 'lucide-react';
 import type { Category } from '../../../data/models/categories/types/categoryTypes';
 import { colors } from '../../../common/themes/colors';
 import { strings } from '../../../common/texts/strings';
-import { formatCurrency } from '../../analytics/ui/periodUtils';
+import { formatCurrency } from '../../../common/utils/currency';
 import { buildAnalyticsCategoryUrl } from '../../analytics/ui/analyticsUrlUtils';
 import { budgetPercentSpent } from './categoryBudgetUtils';
 

@@ -1,6 +1,6 @@
 import ExcelJS from 'exceljs';
 
-export interface ImportTemplateOptions {
+interface ImportTemplateOptions {
   accountNames: string[];
   categoryLabels: string[];
 }

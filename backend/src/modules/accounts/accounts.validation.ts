@@ -18,7 +18,7 @@ export const createAccountValidation = [
     .escape(),
 ];
 
-export const accountIdParam = [
+const accountIdParam = [
   param('id').isUUID().withMessage('A valid account ID is required'),
 ];
 

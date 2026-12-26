@@ -1,11 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { useApp } from '../../../data/api/AppContext';
-import { fetchAllTransactions, monthDateRange } from '../../../data/api/fetchAllTransactions';
+import { fetchAllTransactions } from '../../../data/api/fetchAllTransactions';
+import { monthDateRange } from '../../../common/utils/dates';
 import type { MonthlyInvestmentItem } from '../../../data/models/dashboard/types/dashboardTypes';
 import type { Transaction } from '../../../data/models/transactions/types/transactionTypes';
 import { strings } from '../../../common/texts/strings';
-import { formatInr } from './savingsMetrics';
+import { formatInr } from '../../../common/utils/currency';
 
 interface MonthlyInvestmentsCardProps {
   items: MonthlyInvestmentItem[];

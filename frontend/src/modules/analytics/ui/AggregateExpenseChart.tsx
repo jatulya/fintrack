@@ -11,7 +11,8 @@ import {
 import { ClayCard } from '../../../common/components/ClayCard';
 import { colors } from '../../../common/themes/colors';
 import type { ExpenseBucket } from './periodUtils';
-import { formatCurrency, formatPeakLabel, type BucketGranularity } from './periodUtils';
+import { formatCurrency } from '../../../common/utils/currency';
+import { formatPeakLabel, type BucketGranularity } from './periodUtils';
 
 interface AggregateExpenseChartProps {
   title: string;

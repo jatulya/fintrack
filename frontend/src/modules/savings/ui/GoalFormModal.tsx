@@ -4,9 +4,9 @@ import { CustomModal } from '../../../common/components/CustomModal';
 import { InputField, SelectField } from '../../../common/components/InputField';
 import { useApp } from '../../../data/api/AppContext';
 import { strings } from '../../../common/texts/strings';
-import { formatInr } from './savingsMetrics';
+import { formatInr } from '../../../common/utils/currency';
 import { RECURRING_FREQUENCY_LABELS } from '../../../data/models/recurring/types/recurringTypes';
-import { AddRecurringPaymentModal } from '../../transactions/ui/AddRecurringPaymentModal';
+import { RecurringPaymentFormModal } from '../../transactions/ui/RecurringPaymentFormModal';
 import type { SavingsGoal } from '../../../data/models/goals/types/goalTypes';
 
 interface GoalFormModalProps {
@@ -356,7 +356,7 @@ export const GoalFormModal: React.FC<GoalFormModalProps> = ({ onClose, goal }) =
       </CustomModal>
 
       {showRecurringModal && (
-        <AddRecurringPaymentModal onClose={() => setShowRecurringModal(false)} />
+        <RecurringPaymentFormModal onClose={() => setShowRecurringModal(false)} />
       )}
     </>
   );

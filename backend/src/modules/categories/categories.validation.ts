@@ -35,7 +35,7 @@ export const createCategoryValidation = [
   monthlyBudgetRule,
 ];
 
-export const categoryIdParam = [
+const categoryIdParam = [
   param('id').isUUID().withMessage('A valid category ID is required'),
 ];
 

@@ -3,7 +3,7 @@ import { Landmark, Layers, PiggyBank, Repeat, TrendingUp, Wallet } from 'lucide-
 import type { LucideIcon } from 'lucide-react';
 import type { AssetAllocationItem } from '../../../data/models/dashboard/types/dashboardTypes';
 import { strings } from '../../../common/texts/strings';
-import { formatInr } from './savingsMetrics';
+import { formatInr } from '../../../common/utils/currency';
 
 interface AssetAllocationCardProps {
   items: AssetAllocationItem[];

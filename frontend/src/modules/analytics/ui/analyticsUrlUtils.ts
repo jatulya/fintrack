@@ -1,6 +1,7 @@
 import { paths } from '../../../common/routes/paths';
 import type { PeriodSelection } from './periodUtils';
-import { resolvePeriodRange, toDateInputValue } from './periodUtils';
+import { toDateInputValue } from '../../../common/utils/dates';
+import { resolvePeriodRange } from './periodUtils';
 
 const CATEGORIES_PARAM = 'categories';
 

@@ -24,7 +24,7 @@ function toPublicCategory(row: CategoryRow): PublicCategory {
   };
 }
 
-export class CategoriesService {
+class CategoriesService {
   constructor(private readonly repo = categoriesRepository) {}
 
   async list(userId: string): Promise<PublicCategory[]> {

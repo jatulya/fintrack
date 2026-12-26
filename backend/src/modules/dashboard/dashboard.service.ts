@@ -109,7 +109,7 @@ function buildMonthlyInvestments(
   return items;
 }
 
-export class DashboardService {
+class DashboardService {
   constructor(private readonly transactions = transactionsRepository) {}
 
   async getSummary(userId: string, months = 6): Promise<DashboardSummary> {

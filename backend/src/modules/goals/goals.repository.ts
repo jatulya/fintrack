@@ -12,7 +12,7 @@ const GOALS_TABLE = 'goals';
 const RECURRING_LINKS_TABLE = 'goal_recurring_payments';
 const TRANSACTION_LINKS_TABLE = 'goal_transactions';
 
-export class GoalsRepository {
+class GoalsRepository {
   async findAllByUser(userId: string): Promise<GoalRow[]> {
     const { data, error } = await supabaseAdmin
       .from(GOALS_TABLE)

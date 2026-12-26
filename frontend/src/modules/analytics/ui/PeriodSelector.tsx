@@ -1,12 +1,12 @@
 import React from 'react';
 import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { strings } from '../../../common/texts/strings';
+import { toDateInputValue } from '../../../common/utils/dates';
 import {
   canGoToNextWeek,
   isCurrentWeek,
   maxMonthInputValue,
   maxYearValue,
-  toDateInputValue,
   type PeriodPreset,
   type PeriodSelection,
 } from './periodUtils';

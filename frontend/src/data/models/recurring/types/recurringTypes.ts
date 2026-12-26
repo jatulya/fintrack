@@ -1,6 +1,6 @@
 import type { TransactionDirection } from '../../transactions/types/transactionTypes';
 
-export type RecurringPaymentDirection = TransactionDirection;
+type RecurringPaymentDirection = TransactionDirection;
 export type RecurringPaymentFrequency = 'weekly' | 'monthly' | 'yearly';
 
 export interface RecurringPayment {

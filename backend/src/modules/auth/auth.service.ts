@@ -47,7 +47,7 @@ function mapSupabaseAuthError(error: unknown, fallback: string): AppError {
   return new AppError(400, fallback, ErrorCode.AUTH_ERROR);
 }
 
-export class AuthService {
+class AuthService {
   constructor(private readonly repo = authRepository) {}
 
   async register(

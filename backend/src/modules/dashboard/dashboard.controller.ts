@@ -1,7 +1,7 @@
 import type { Request, Response, NextFunction } from 'express';
 import { dashboardService } from './dashboard.service.js';
 
-export class DashboardController {
+class DashboardController {
   getSummary = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const months = Number(req.query.months) === 12 ? 12 : 6;

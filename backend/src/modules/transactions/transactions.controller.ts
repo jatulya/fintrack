@@ -31,7 +31,7 @@ function parseListQuery(req: Request): ListTransactionsQuery {
   };
 }
 
-export class TransactionsController {
+class TransactionsController {
   list = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const result = await transactionsService.list(req.user!.sub, parseListQuery(req));

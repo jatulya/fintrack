@@ -3,7 +3,7 @@ import type { AccountRow, CreateAccountInput, UpdateAccountInput } from './accou
 
 const TABLE = 'accounts';
 
-export class AccountsRepository {
+class AccountsRepository {
   async findAllByUser(userId: string): Promise<AccountRow[]> {
     const { data, error } = await supabaseAdmin
       .from(TABLE)

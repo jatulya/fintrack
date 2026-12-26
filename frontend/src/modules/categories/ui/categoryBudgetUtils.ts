@@ -1,9 +1,5 @@
 import type { Transaction } from '../../../data/models/transactions/types/transactionTypes';
-import { toMonthInputValue } from '../../analytics/ui/periodUtils';
-
-function parseSpentAt(spentAt: string): Date {
-  return new Date(spentAt.includes('T') ? spentAt : `${spentAt}T00:00:00`);
-}
+import { parseSpentAt, toMonthInputValue } from '../../../common/utils/dates';
 
 /** Sum of spent amounts in a calendar month (YYYY-MM), keyed by category id. */
 export function sumSpentByCategoryIdForMonth(
@@ -20,14 +16,6 @@ export function sumSpentByCategoryIdForMonth(
   }
 
   return totals;
-}
-
-/** Sum of spent amounts this calendar month, keyed by category id. */
-export function sumSpentByCategoryIdThisMonth(
-  transactions: Transaction[],
-  now = new Date(),
-): Record<string, number> {
-  return sumSpentByCategoryIdForMonth(transactions, toMonthInputValue(now));
 }
 
 export function budgetPercentSpent(spent: number, budget: number): number {

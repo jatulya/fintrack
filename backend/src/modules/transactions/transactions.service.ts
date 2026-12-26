@@ -32,7 +32,7 @@ function balanceDelta(direction: string, amount: number): number {
   return direction === 'received' ? amount : -amount;
 }
 
-export class TransactionsService {
+class TransactionsService {
   constructor(
     private readonly repo = transactionsRepository,
     private readonly categoriesRepo = categoriesRepository,

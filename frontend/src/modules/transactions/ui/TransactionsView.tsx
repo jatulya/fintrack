@@ -37,15 +37,15 @@ import { TRANSACTIONS_PAGE_SIZE } from '../../../data/models/transactions/types/
 import type { RecurringPayment } from '../../../data/models/recurring/types/recurringTypes';
 import { strings } from '../../../common/texts/strings';
 import { ImportTransactionsModal } from './ImportTransactionsModal';
-import { AddRecurringPaymentModal } from './AddRecurringPaymentModal';
-import { EditRecurringPaymentModal } from './EditRecurringPaymentModal';
-import { EditTransactionModal } from './EditTransactionModal';
+import { RecurringPaymentFormModal } from './RecurringPaymentFormModal';
+import { TransactionFormModal } from './TransactionFormModal';
 import { ProcessDueResultModal } from './ProcessDueResultModal';
 import {
   RECURRING_FREQUENCY_LABELS,
   type ProcessRecurringPaymentsResult,
 } from '../../../data/models/recurring/types/recurringTypes';
 import { parseMoneyDiaryFiltersFromSearch } from '../../analytics/ui/analyticsUrlUtils';
+import { formatCurrency } from '../../../common/utils/currency';
 
 type PaymentsTab = 'normal' | 'recurring';
 
@@ -579,7 +579,7 @@ export const TransactionsView: React.FC = () => {
                               </span>
                             </td>
                             <td className={`p-4 text-right font-bold ${t.direction === 'received' ? 'text-increase' : 'text-decrease'}`}>
-                              {t.direction === 'received' ? '+' : '-'}₹{t.amount.toLocaleString()}
+                              {t.direction === 'received' ? '+' : '-'}{formatCurrency(t.amount)}
                             </td>
                             <td className="p-4 text-center">
                               <ActionMenu
@@ -714,7 +714,7 @@ export const TransactionsView: React.FC = () => {
                         </span>
                       </td>
                       <td className={`p-4 text-right font-bold ${payment.direction === 'received' ? 'text-increase' : 'text-decrease'}`}>
-                        {payment.direction === 'received' ? '+' : '-'}₹{payment.amount.toLocaleString()}
+                        {payment.direction === 'received' ? '+' : '-'}{formatCurrency(payment.amount)}
                       </td>
                       <td className="p-4 text-center">
                         <ActionMenu
@@ -780,18 +780,18 @@ export const TransactionsView: React.FC = () => {
       )}
 
       {showAddRecurringModal && (
-        <AddRecurringPaymentModal onClose={() => setShowAddRecurringModal(false)} />
+        <RecurringPaymentFormModal onClose={() => setShowAddRecurringModal(false)} />
       )}
 
       {editingRecurring && (
-        <EditRecurringPaymentModal
+        <RecurringPaymentFormModal
           payment={editingRecurring}
           onClose={() => setEditingRecurring(null)}
         />
       )}
 
       {editingTransaction && (
-        <EditTransactionModal
+        <TransactionFormModal
           transaction={editingTransaction}
           onClose={() => setEditingTransaction(null)}
           onUpdated={(updated) => {

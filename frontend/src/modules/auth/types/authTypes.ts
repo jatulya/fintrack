@@ -9,12 +9,12 @@ export interface AuthResponse {
   accessToken: string;
 }
 
-export interface ApiSuccess<T> {
+interface ApiSuccess<T> {
   success: true;
   data: T;
 }
 
-export interface ApiError {
+interface ApiError {
   success: false;
   error: {
     message: string;

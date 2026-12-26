@@ -3,7 +3,7 @@ import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
 import { ClayCard } from '../../../common/components/ClayCard';
 import { strings } from '../../../common/texts/strings';
 import { colors } from '../../../common/themes/colors';
-import { formatCurrency } from './periodUtils';
+import { formatCurrency } from '../../../common/utils/currency';
 
 const CHART_COLORS = [
   colors.accent,
