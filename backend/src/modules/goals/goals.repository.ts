@@ -89,20 +89,6 @@ class GoalsRepository {
     return data as GoalRow;
   }
 
-  async updateStatus(userId: string, id: string, status: GoalStatus): Promise<void> {
-    const { error } = await supabaseAdmin
-      .from(GOALS_TABLE)
-      .update({
-        status,
-        updated_at: new Date().toISOString(),
-      })
-      .eq('id', id)
-      .eq('user_id', userId)
-      .is('deleted_at', null);
-
-    if (error) throw error;
-  }
-
   async findRecurringLinksByGoalIds(goalIds: string[]): Promise<GoalRecurringPaymentRow[]> {
     if (goalIds.length === 0) return [];
 
@@ -127,33 +113,25 @@ class GoalsRepository {
     return (data ?? []) as GoalTransactionRow[];
   }
 
-  /** Recurring payment IDs already linked to this user's goals (optionally excluding one goal). */
-  async findLinkedRecurringPaymentIds(
-    userId: string,
-    excludeGoalId?: string,
-  ): Promise<string[]> {
+  /** IDs of the user's goals, optionally leaving one out. */
+  private async goalIdsForUser(userId: string, excludeGoalId?: string): Promise<string[]> {
     const goals = await this.findAllByUser(userId);
-    const goalIds = goals
-      .map((goal) => goal.id)
-      .filter((id) => id !== excludeGoalId);
-    if (goalIds.length === 0) return [];
+    return goals.map((goal) => goal.id).filter((id) => id !== excludeGoalId);
+  }
 
-    const links = await this.findRecurringLinksByGoalIds(goalIds);
+  /** Recurring payment IDs already linked to this user's goals (optionally excluding one goal). */
+  async findLinkedRecurringPaymentIds(userId: string, excludeGoalId?: string): Promise<string[]> {
+    const links = await this.findRecurringLinksByGoalIds(
+      await this.goalIdsForUser(userId, excludeGoalId),
+    );
     return links.map((link) => link.recurring_payment_id);
   }
 
   /** Transaction IDs already linked to this user's goals (optionally excluding one goal). */
-  async findLinkedTransactionIds(
-    userId: string,
-    excludeGoalId?: string,
-  ): Promise<string[]> {
-    const goals = await this.findAllByUser(userId);
-    const goalIds = goals
-      .map((goal) => goal.id)
-      .filter((id) => id !== excludeGoalId);
-    if (goalIds.length === 0) return [];
-
-    const links = await this.findTransactionLinksByGoalIds(goalIds);
+  async findLinkedTransactionIds(userId: string, excludeGoalId?: string): Promise<string[]> {
+    const links = await this.findTransactionLinksByGoalIds(
+      await this.goalIdsForUser(userId, excludeGoalId),
+    );
     return links.map((link) => link.transaction_id);
   }
 
