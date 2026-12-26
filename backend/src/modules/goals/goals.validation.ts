@@ -66,6 +66,10 @@ export const updateGoalValidation = [
     .isFloat({ gt: 0 })
     .withMessage('Target amount must be greater than 0')
     .toFloat(),
+  body('status')
+    .optional()
+    .isIn(['active', 'closed'])
+    .withMessage('Status must be active or closed'),
   ...optionalUuidArray('recurringPaymentIds', 'Recurring payment IDs must be an array'),
   ...optionalUuidArray('transactionIds', 'Transaction IDs must be an array'),
 ];

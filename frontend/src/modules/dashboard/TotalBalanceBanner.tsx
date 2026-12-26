@@ -11,6 +11,7 @@ const EMPTY_SUMMARY: DashboardSummary = {
   investments: { amount: 0, changePercent: 0 },
   savingsRate: 0,
   assetAllocation: [],
+  monthlyInvestments: [],
 };
 
 export const TotalBalanceBanner = () => {

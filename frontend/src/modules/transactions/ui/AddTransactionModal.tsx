@@ -5,6 +5,7 @@ import { InputField, SelectField } from '../../../common/components/InputField';
 import { useApp } from '../../../data/api/AppContext';
 import type { TransactionDirection } from '../../../data/models/transactions/types/transactionTypes';
 import { strings } from '../../../common/texts/strings';
+import { evaluateAmountExpression, hasAmountOperator } from './amountExpression';
 
 interface AddTransactionModalProps {
   onClose: () => void;
@@ -22,11 +23,13 @@ export const AddTransactionModal: React.FC<AddTransactionModalProps> = ({ onClos
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const parsedAmount = evaluateAmountExpression(amount);
+  const isValidAmount = parsedAmount !== null && parsedAmount > 0;
   const noAccounts = accounts.length === 0;
   const noCategories = categories.length === 0;
 
   const handleSubmit = async () => {
-    if (!amount || !accountId || !categoryId) return;
+    if (!isValidAmount || !accountId || !categoryId) return;
 
     setIsSubmitting(true);
     setError(null);
@@ -34,7 +37,7 @@ export const AddTransactionModal: React.FC<AddTransactionModalProps> = ({ onClos
       await createTransaction({
         accountId,
         categoryId,
-        amount: parseFloat(amount),
+        amount: parsedAmount,
         spentAt,
         notes,
         direction,
@@ -55,7 +58,7 @@ export const AddTransactionModal: React.FC<AddTransactionModalProps> = ({ onClos
       onSubmit={handleSubmit}
       primaryText={isSubmitting ? 'Saving...' : strings.save}
       secondaryText={strings.cancel}
-      primaryDisabled={isSubmitting || noAccounts || noCategories}
+      primaryDisabled={isSubmitting || noAccounts || noCategories || !isValidAmount}
     >
       {error && <p className="modal-error text-sm m-0">{error}</p>}
 
@@ -92,7 +95,8 @@ export const AddTransactionModal: React.FC<AddTransactionModalProps> = ({ onClos
           <div className="relative">
             <span className="absolute left-4 top-1/2 -translate-y-1/2 text-2xl font-bold text-accent">₹</span>
             <input
-              type="number"
+              type="text"
+              inputMode="decimal"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               placeholder="0.00"
@@ -101,6 +105,13 @@ export const AddTransactionModal: React.FC<AddTransactionModalProps> = ({ onClos
               disabled={noAccounts || noCategories}
             />
           </div>
+          <p className="text-xs modal-body m-0 mt-2">
+            {hasAmountOperator(amount)
+              ? parsedAmount !== null
+                ? `= ₹${parsedAmount.toLocaleString('en-IN')}`
+                : 'Use numbers with + or - only'
+              : 'Tip: add or subtract, e.g. 250+120-30'}
+          </p>
         </div>
 
         <SelectField

@@ -10,9 +10,15 @@ export interface AssetAllocationItem {
   percent: number;
 }
 
+export interface MonthlyInvestmentItem {
+  month: string; // YYYY-MM
+  amount: number;
+}
+
 export interface DashboardSummary {
   savings: CategoryBucketSummary;
   investments: CategoryBucketSummary;
   savingsRate: number;
   assetAllocation: AssetAllocationItem[];
+  monthlyInvestments: MonthlyInvestmentItem[];
 }

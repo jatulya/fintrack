@@ -60,15 +60,7 @@ export interface UpdateGoalInput {
   description?: string;
   targetDate?: string;
   targetAmount?: number;
+  status?: GoalStatus;
   recurringPaymentIds?: string[];
   transactionIds?: string[];
-}
-
-export interface Investment {
-  id: string;
-  name: string;
-  type: string;
-  investedAmount: number;
-  currentValue: number;
-  lastUpdated: string;
 }

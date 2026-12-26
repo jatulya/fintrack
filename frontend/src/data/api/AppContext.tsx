@@ -7,7 +7,6 @@ import React, {
   useState,
   type ReactNode,
 } from 'react';
-import { useLocalStorage } from './storage';
 import { useAuth } from '../../modules/auth/context/AuthContext';
 import { unwrapApiResult } from '../../modules/auth/types/authTypes';
 import { accountsApi } from './accountsApi';
@@ -37,11 +36,9 @@ import { TRANSACTIONS_PAGE_SIZE } from '../models/transactions/types/transaction
 import type {
   CreateGoalInput,
   GoalsPoolMetrics,
-  Investment,
   SavingsGoal,
   UpdateGoalInput,
 } from '../models/goals/types/goalTypes';
-import { BudgetLimit } from '../models/budgets/types/budgetTypes';
 
 const EMPTY_GOAL_METRICS: GoalsPoolMetrics = {
   totalCollected: 0,
@@ -74,10 +71,6 @@ interface AppContextType {
   deleteTransaction: (id: string) => Promise<void>;
   goals: SavingsGoal[];
   goalMetrics: GoalsPoolMetrics;
-  investments: Investment[];
-  setInvestments: (investments: Investment[]) => void;
-  budgets: BudgetLimit[];
-  setBudgets: (budgets: BudgetLimit[]) => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -94,8 +87,6 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const [investments, setInvestments] = useLocalStorage<Investment[]>('finpulse_investments', []);
-  const [budgets, setBudgets] = useLocalStorage<BudgetLimit[]>('finpulse_budgets', []);
 
   const refreshFinancials = useCallback(async () => {
     setIsLoading(true);
@@ -250,6 +241,10 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const deleteRecurringPayment = useCallback(async (id: string): Promise<void> => {
     await unwrapApiResult(await recurringPaymentsApi.remove(id));
     setRecurringPayments((prev) => prev.filter((item) => item.id !== id));
+    // Linked goals stop counting a deleted recurring payment.
+    const goalsData = unwrapApiResult(await goalsApi.list());
+    setGoals(goalsData.goals);
+    setGoalMetrics(goalsData.metrics);
   }, []);
   
   const processDueRecurringPayments = useCallback(async () => {
@@ -310,10 +305,6 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     deleteTransaction,
     goals,
     goalMetrics,
-    investments,
-    setInvestments,
-    budgets,
-    setBudgets,
   }), [
     categories,
     accounts,
@@ -338,10 +329,6 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     deleteTransaction,
     goals,
     goalMetrics,
-    investments,
-    setInvestments,
-    budgets,
-    setBudgets,
   ]);
 
   return (

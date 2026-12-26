@@ -42,6 +42,7 @@ export interface UpdateGoalInput {
   description?: string;
   targetDate?: string;
   targetAmount?: number;
+  status?: GoalStatus;
   recurringPaymentIds?: string[];
   transactionIds?: string[];
 }
