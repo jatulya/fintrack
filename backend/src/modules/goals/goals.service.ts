@@ -80,6 +80,15 @@ function resolveStatus(
   return 'active';
 }
 
+/** A closed goal stays closed until the user reopens it; otherwise status follows its funding. */
+function nextStatus(
+  current: GoalStatus,
+  recurrings: RecurringPaymentRow[],
+  transactions: TransactionWithCategory[],
+): GoalStatus {
+  return current === 'closed' ? 'closed' : resolveStatus(recurrings, transactions);
+}
+
 function enrichGoal(
   row: GoalRow,
   recurrings: RecurringPaymentRow[],
@@ -132,7 +141,7 @@ function computePoolMetrics(goals: PublicGoal[]): GoalsPoolMetrics {
   };
 }
 
-export class GoalsService {
+class GoalsService {
   constructor(
     private readonly repo = goalsRepository,
     private readonly recurringRepo = recurringPaymentsRepository,
@@ -239,24 +248,16 @@ export class GoalsService {
       transactionsByGoal.set(link.goal_id, existing);
     }
 
-    const enriched: PublicGoal[] = [];
-    for (const row of rows) {
+    // Status is derived here but only persisted on create/update, so reading never writes.
+    return rows.map((row) => {
       const recurrings = recurringsByGoal.get(row.id) ?? [];
       const transactions = transactionsByGoal.get(row.id) ?? [];
-      // A closed goal stays closed until the user reopens it.
-      const nextStatus =
-        row.status === 'closed' ? 'closed' : resolveStatus(recurrings, transactions);
-
-      let statusRow = row;
-      if (row.status !== nextStatus) {
-        await this.repo.updateStatus(userId, row.id, nextStatus);
-        statusRow = { ...row, status: nextStatus };
-      }
-
-      enriched.push(enrichGoal(statusRow, recurrings, transactions));
-    }
-
-    return enriched;
+      return enrichGoal(
+        { ...row, status: nextStatus(row.status, recurrings, transactions) },
+        recurrings,
+        transactions,
+      );
+    });
   }
 
   async list(userId: string): Promise<GoalsListResult> {
@@ -319,9 +320,7 @@ export class GoalsService {
       this.assertAssignableTransactions(userId, transactionIds, id),
     ]);
 
-    const status =
-      input.status ??
-      (existing.status === 'closed' ? 'closed' : resolveStatus(recurrings, transactions));
+    const status = input.status ?? nextStatus(existing.status, recurrings, transactions);
     const row = await this.repo.update(userId, id, input, status);
 
     if (input.recurringPaymentIds !== undefined) {

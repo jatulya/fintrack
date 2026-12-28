@@ -2,7 +2,7 @@ import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useLocation, Link } from 'react-router-dom';
 import { GlassCard } from '../../common/components';
-import { AddTransactionModal } from '../transactions/ui/AddTransactionModal';
+import { TransactionFormModal } from '../transactions/ui/TransactionFormModal';
 import { DashboardPageHeader } from './DashboardPageHeader';
 import { Sidebar } from './Sidebar';
 import { bottomNavItems } from './sidebarNavItems';
@@ -49,7 +49,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
           </GlassCard>
         </nav>
 
-        {isAddModalOpen && <AddTransactionModal onClose={() => setIsAddModalOpen(false)} />}
+        {isAddModalOpen && <TransactionFormModal onClose={() => setIsAddModalOpen(false)} />}
       </div>
     </div>
   );

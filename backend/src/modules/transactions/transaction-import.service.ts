@@ -18,7 +18,7 @@ import type {
 import { NotFoundError, ValidationError } from '../../utils/errors.js';
 import { errorMessages } from '../../common/texts/strings.js';
 
-export const TRANSACTION_IMPORT_FORMAT: ImportFormat = {
+const TRANSACTION_IMPORT_FORMAT: ImportFormat = {
   sheetName: 'Transactions',
   columns: [
     {
@@ -100,7 +100,7 @@ function toPublicJob(job: ReturnType<typeof getImportJob>): PublicImportJob {
   };
 }
 
-export class TransactionImportService {
+class TransactionImportService {
   constructor(
     private readonly accountsRepo = accountsRepository,
     private readonly categoriesRepo = categoriesRepository,

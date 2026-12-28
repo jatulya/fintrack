@@ -3,7 +3,7 @@ import { Lock, Pencil, Unlock } from 'lucide-react';
 import { ActionMenu } from '../../../common/components/ActionMenu';
 import type { SavingsGoal } from '../../../data/models/goals/types/goalTypes';
 import { strings } from '../../../common/texts/strings';
-import { formatInr } from './savingsMetrics';
+import { formatInr } from '../../../common/utils/currency';
 
 interface GoalProgressCardProps {
   goal: SavingsGoal;

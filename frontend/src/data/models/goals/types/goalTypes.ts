@@ -1,9 +1,9 @@
 import type { RecurringPaymentFrequency } from '../../recurring/types/recurringTypes';
 import type { TransactionDirection } from '../../transactions/types/transactionTypes';
 
-export type GoalStatus = 'active' | 'closed';
+type GoalStatus = 'active' | 'closed';
 
-export interface GoalLinkedRecurringPayment {
+interface GoalLinkedRecurringPayment {
   id: string;
   notes: string;
   amount: number;
@@ -13,7 +13,7 @@ export interface GoalLinkedRecurringPayment {
   startDate: string;
 }
 
-export interface GoalLinkedTransaction {
+interface GoalLinkedTransaction {
   id: string;
   notes: string;
   amount: number;

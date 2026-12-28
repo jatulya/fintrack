@@ -1,15 +1,8 @@
 import React from 'react';
 import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { strings } from '../../../common/texts/strings';
-import {
-  canGoToNextWeek,
-  isCurrentWeek,
-  maxMonthInputValue,
-  maxYearValue,
-  toDateInputValue,
-  type PeriodPreset,
-  type PeriodSelection,
-} from './periodUtils';
+import { toDateInputValue } from '../../../common/utils/dates';
+import { canGoToNextWeek, isCurrentWeek, maxMonthInputValue, maxYearValue, type PeriodPreset, type PeriodSelection } from './periodSelection';
 import { CategoryFilterDropdown } from './CategoryFilterDropdown';
 
 interface PeriodSelectorProps {

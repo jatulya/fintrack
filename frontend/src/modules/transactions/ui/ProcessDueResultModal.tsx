@@ -7,6 +7,7 @@ import type {
   ProcessRecurringPaymentItemStatus,
   ProcessRecurringPaymentsResult,
 } from '../../../data/models/recurring/types/recurringTypes';
+import { formatCurrency } from '../../../common/utils/currency';
 
 interface ProcessDueResultModalProps {
   result: Pick<ProcessRecurringPaymentsResult, 'processedCount' | 'createdCount' | 'items'>;
@@ -80,8 +81,7 @@ export const ProcessDueResultModal: React.FC<ProcessDueResultModalProps> = ({
                     </p>
                     <p className="text-xs modal-label m-0 mt-1">
                       {item.categoryLabel} · {item.accountName} ·{' '}
-                      {item.direction === 'received' ? '+' : '-'}₹
-                      {item.amount.toLocaleString()}
+                      {item.direction === 'received' ? '+' : '-'}{formatCurrency(item.amount)}
                     </p>
                   </div>
                   <span

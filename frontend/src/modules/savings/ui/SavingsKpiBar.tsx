@@ -1,10 +1,11 @@
 import React from 'react';
 import { PiggyBank, Target, Wallet, type LucideIcon } from 'lucide-react';
 import { strings } from '../../../common/texts/strings';
-import { formatInr, type SavingsPoolMetrics } from './savingsMetrics';
+import { formatInr } from '../../../common/utils/currency';
+import type { GoalsPoolMetrics } from '../../../data/models/goals/types/goalTypes';
 
 interface SavingsKpiBarProps {
-  metrics: SavingsPoolMetrics;
+  metrics: GoalsPoolMetrics;
 }
 
 function RadialProgress({ percent, size = 56 }: { percent: number; size?: number }) {

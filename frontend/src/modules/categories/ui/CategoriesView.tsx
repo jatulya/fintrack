@@ -1,25 +1,23 @@
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import { Plus } from 'lucide-react';
 import { GlassCard } from '../../../common/components/GlassCard';
 import { strings } from '../../../common/texts/strings';
-import { maxMonthInputValue, toMonthInputValue } from '../../analytics/ui/periodUtils';
+import { toMonthInputValue } from '../../../common/utils/dates';
+import { maxMonthInputValue } from '../../analytics/ui/periodSelection';
 import { useApp } from '../../../data/api/AppContext';
 import type { Category } from '../../../data/models/categories/types/categoryTypes';
 import { AddCategoryModal } from './AddCategoryModal';
 import { CategoryBudgetCard } from './CategoryBudgetCard';
 import { EditCategoryModal } from './EditCategoryModal';
-import { sumSpentByCategoryIdForMonth } from './categoryBudgetUtils';
+import { useMonthlySpendByCategory } from './useMonthlySpendByCategory';
 
 export const CategoriesView: React.FC = () => {
-  const { categories, transactions, isLoading } = useApp();
+  const { categories, isLoading } = useApp();
   const [showAddCategory, setShowAddCategory] = useState(false);
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
   const [monthValue, setMonthValue] = useState(() => toMonthInputValue(new Date()));
 
-  const spentByCategory = useMemo(
-    () => sumSpentByCategoryIdForMonth(transactions, monthValue),
-    [transactions, monthValue],
-  );
+  const spentByCategory = useMonthlySpendByCategory(monthValue);
 
   return (
     <div className="animate-fade-in">

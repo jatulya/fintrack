@@ -24,13 +24,3 @@ export async function fetchAllTransactions(
 
   return all;
 }
-
-/** First and last day (YYYY-MM-DD) of a YYYY-MM month. */
-export function monthDateRange(monthKey: string): { spentFrom: string; spentTo: string } {
-  const [year, month] = monthKey.split('-').map(Number);
-  const lastDay = new Date(year, month, 0).getDate();
-  return {
-    spentFrom: `${monthKey}-01`,
-    spentTo: `${monthKey}-${String(lastDay).padStart(2, '0')}`,
-  };
-}

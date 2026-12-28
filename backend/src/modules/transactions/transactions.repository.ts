@@ -8,7 +8,7 @@ import type {
 
 const TABLE = 'transactions';
 
-export class TransactionsRepository {
+class TransactionsRepository {
   async findPaginatedByUser(
     userId: string,
     query: ListTransactionsQuery,

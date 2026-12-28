@@ -3,7 +3,7 @@ import type { CategoryRow, CreateCategoryInput, UpdateCategoryInput } from './ca
 
 const TABLE = 'categories';
 
-export class CategoriesRepository {
+class CategoriesRepository {
   async findAllByUser(userId: string): Promise<CategoryRow[]> {
     const { data, error } = await supabaseAdmin
       .from(TABLE)

@@ -5,6 +5,7 @@ import { dashboardApi } from '../../data/api/dashboardApi';
 import { unwrapApiResult } from '../auth/types/authTypes';
 import type { DashboardSummary } from '../../data/models/dashboard/types/dashboardTypes';
 import { InvestmentSummaryCard, SavingsSummaryCard } from './BalanceSummaryCard';
+import { formatCurrency } from '../../common/utils/currency';
 
 const EMPTY_SUMMARY: DashboardSummary = {
   savings: { amount: 0, changePercent: 0 },
@@ -49,7 +50,7 @@ export const TotalBalanceBanner = () => {
       <div className="total-balance-banner-content">
         <div className="total-balance-primary">
           <p className="total-balance-label">{strings.totalBalance}</p>
-          <p className="total-balance-amount">₹{totalBalance.toLocaleString()}</p>
+          <p className="total-balance-amount">{formatCurrency(totalBalance)}</p>
           <span
             className={`total-balance-savings-badge ${isHealthySavings ? 'total-balance-savings-badge-positive' : 'total-balance-savings-badge-error'}`}
           >

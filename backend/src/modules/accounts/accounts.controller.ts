@@ -1,7 +1,7 @@
 import type { Request, Response, NextFunction } from 'express';
 import { accountsService } from './accounts.service.js';
 
-export class AccountsController {
+class AccountsController {
   list = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const accounts = await accountsService.list(req.user!.sub);

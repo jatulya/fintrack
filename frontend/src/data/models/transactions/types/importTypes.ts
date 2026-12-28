@@ -1,6 +1,6 @@
-export type ImportJobStatus = 'pending' | 'processing' | 'completed' | 'failed';
+type ImportJobStatus = 'pending' | 'processing' | 'completed' | 'failed';
 
-export interface ImportRowError {
+interface ImportRowError {
   row: number;
   message: string;
 }
@@ -17,7 +17,7 @@ export interface ImportJob {
   completedAt: string | null;
 }
 
-export interface ImportFormatColumn {
+interface ImportFormatColumn {
   name: string;
   required: boolean;
   description: string;

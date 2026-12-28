@@ -44,7 +44,7 @@ function extractBearerToken(req: Request): string | undefined {
   return header.slice(7);
 }
 
-export class AuthController {
+class AuthController {
   register = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const { email, password, fullName } = req.body;

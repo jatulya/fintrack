@@ -8,7 +8,7 @@ import type {
 
 const TABLE = "recurring_payments";
 
-export class RecurringPaymentsRepository {
+class RecurringPaymentsRepository {
   async findAllByUser(
     userId: string,
   ): Promise<RecurringPaymentWithRelations[]> {

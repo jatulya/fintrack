@@ -4,7 +4,7 @@ import { ArrowRight } from 'lucide-react';
 import { ClayCard } from '../../../common/components/ClayCard';
 import { paths } from '../../../common/routes/paths';
 import { strings } from '../../../common/texts/strings';
-import { formatCurrency } from './periodUtils';
+import { formatCurrency } from '../../../common/utils/currency';
 
 interface SpendInsightCardProps {
   periodSpendLabel: string;

@@ -23,12 +23,6 @@ export interface LoginInput {
   password: string;
 }
 
-export interface AuthSession {
-  accessToken: string;
-  refreshToken: string;
-  expiresIn: number;
-}
-
 export interface AuthResponse {
   user: PublicUserDetails;
   accessToken: string;

@@ -2,10 +2,8 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Loader2 } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 import { useApp } from '../../../data/api/AppContext';
-import { transactionsApi } from '../../../data/api/transactionsApi';
-import { unwrapApiResult } from '../../../modules/auth/types/authTypes';
+import { fetchAllTransactions } from '../../../data/api/fetchAllTransactions';
 import type { Transaction } from '../../../data/models/transactions/types/transactionTypes';
-import { TRANSACTIONS_PAGE_SIZE } from '../../../data/models/transactions/types/transactionTypes';
 import { strings } from '../../../common/texts/strings';
 import {
   buildMoneyDiaryUrl,
@@ -15,19 +13,9 @@ import { AggregateExpenseChart } from './AggregateExpenseChart';
 import { ExpenseCategoryChart } from './ExpenseCategoryChart';
 import { PeriodSelector } from './PeriodSelector';
 import { SpendInsightCard } from './SpendInsightCard';
-import {
-  buildCategoryTotals,
-  buildExpenseSeries,
-  buildSpendVsPriorPeriod,
-  countCategoriesOverBudget,
-  createDefaultPeriodSelection,
-  filterTransactionsByCategoryLabels,
-  formatPeriodDisplayLabel,
-  getBucketGranularity,
-  getExpenseTitle,
-  resolvePeriodRange,
-  type PeriodSelection,
-} from './periodUtils';
+import { buildCategoryTotals, buildExpenseSeries, filterTransactionsByCategoryLabels, getBucketGranularity, getExpenseTitle } from './expenseSeries';
+import { buildSpendVsPriorPeriod, countCategoriesOverBudget } from './spendInsight';
+import { createDefaultPeriodSelection, formatPeriodDisplayLabel, resolvePeriodRange, type PeriodSelection } from './periodSelection';
 
 export const AnalyticsView: React.FC = () => {
   const { transactionsRevision, categories } = useApp();
@@ -43,24 +31,7 @@ export const AnalyticsView: React.FC = () => {
     setIsLoading(true);
     setError(null);
     try {
-      const all: Transaction[] = [];
-      let offset = 0;
-      let hasMore = true;
-
-      while (hasMore) {
-        const result = await transactionsApi.list({
-          limit: TRANSACTIONS_PAGE_SIZE,
-          offset,
-          sortBy: 'spentAt',
-          sortOrder: 'asc',
-        });
-        const page = unwrapApiResult(result);
-        all.push(...page.transactions);
-        hasMore = page.hasMore;
-        offset += page.transactions.length;
-        if (page.transactions.length === 0) break;
-      }
-
+      const all = await fetchAllTransactions({ sortBy: 'spentAt', sortOrder: 'asc' });
       setTransactions(all);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load analytics data');

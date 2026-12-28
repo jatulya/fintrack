@@ -14,7 +14,7 @@ function toPublicAccount(row: AccountRow): PublicAccount {
   };
 }
 
-export class AccountsService {
+class AccountsService {
   constructor(private readonly repo = accountsRepository) {}
 
   async list(userId: string): Promise<PublicAccount[]> {

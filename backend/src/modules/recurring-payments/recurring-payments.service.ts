@@ -82,7 +82,7 @@ function getSupabaseErrorMessage(err: unknown): string {
   return String(err);
 }
 
-export class RecurringPaymentsService {
+class RecurringPaymentsService {
   constructor(
     private readonly repo = recurringPaymentsRepository,
     private readonly categoriesRepo = categoriesRepository,

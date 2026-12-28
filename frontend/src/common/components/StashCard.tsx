@@ -4,6 +4,7 @@ import type { Account } from '../../data/models/accounts/types/accountTypes';
 import { strings } from '../texts/strings';
 import { EditAccountModal } from '../../modules/accounts/ui/EditAccountModal';
 import { ActionMenu } from './ActionMenu';
+import { formatCurrency } from '../utils/currency';
 
 const STASH_STYLES: { icon: LucideIcon; accent: string }[] = [
   { icon: Landmark, accent: 'var(--accent)' },
@@ -47,7 +48,7 @@ export const StashCard = ({ account, index }: StashCardProps) => {
 
         <div className="stash-card-details">
           <p className="stash-card-name">{account.name.toUpperCase()}</p>
-          <p className="stash-card-balance">₹{account.amount.toLocaleString()}</p>
+          <p className="stash-card-balance">{formatCurrency(account.amount)}</p>
         </div>
 
         <ActionMenu

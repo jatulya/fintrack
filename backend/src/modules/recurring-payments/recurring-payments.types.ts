@@ -1,7 +1,7 @@
 import type { MoneyEntryFields } from "../transactions/money-entry.shared.js";
 import type { TransactionDirection } from "../transactions/transactions.types.js";
 
-export type RecurringPaymentDirection = TransactionDirection;
+type RecurringPaymentDirection = TransactionDirection;
 export type RecurringPaymentFrequency = "weekly" | "monthly" | "yearly";
 
 export interface RecurringPaymentRow {
@@ -50,9 +50,9 @@ export interface PublicRecurringPayment {
   updatedAt: string;
 }
 
-export type ProcessRecurringPaymentItemStatus = 'created' | 'skipped' | 'partial' | 'failed';
+type ProcessRecurringPaymentItemStatus = 'created' | 'skipped' | 'partial' | 'failed';
 
-export interface ProcessRecurringPaymentItem {
+interface ProcessRecurringPaymentItem {
   recurringPaymentId: string;
   notes: string;
   amount: number;

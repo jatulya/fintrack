@@ -1,4 +1,4 @@
-export interface CategoryBucketSummary {
+interface CategoryBucketSummary {
   amount: number;
   changePercent: number;
 }

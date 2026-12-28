@@ -2,7 +2,7 @@ import type { AggregationTransaction, AssetAllocationItem } from './dashboard.ty
 
 export type CategoryBucket = 'savings' | 'investments';
 
-export type AssetSliceId =
+type AssetSliceId =
   | 'savings-account'
   | 'fd'
   | 'rd'
@@ -24,11 +24,11 @@ function categoryLabel(tx: AggregationTransaction): string {
   return (tx.categories?.label ?? '').trim().toLowerCase();
 }
 
-export function isSavingsCategory(tx: AggregationTransaction): boolean {
+function isSavingsCategory(tx: AggregationTransaction): boolean {
   return /\bsavings?\b/.test(categoryLabel(tx));
 }
 
-export function isInvestmentCategory(tx: AggregationTransaction): boolean {
+function isInvestmentCategory(tx: AggregationTransaction): boolean {
   return /\binvestments?\b/.test(categoryLabel(tx));
 }
 
@@ -56,7 +56,7 @@ function notesText(tx: AggregationTransaction): string {
  * - Investment + Stocks note → Stocks
  * - Investment (else) → Other Investments
  */
-export function classifyAssetSlice(tx: AggregationTransaction): AssetSliceId | null {
+function classifyAssetSlice(tx: AggregationTransaction): AssetSliceId | null {
   const notes = notesText(tx);
   const savings = matchesCategoryBucket(tx, 'savings');
   const investment = matchesCategoryBucket(tx, 'investments');

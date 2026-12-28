@@ -1,7 +1,7 @@
 import type { Request, Response, NextFunction } from 'express';
 import { goalsService } from './goals.service.js';
 
-export class GoalsController {
+class GoalsController {
   list = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const result = await goalsService.list(req.user!.sub);

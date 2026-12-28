@@ -35,7 +35,7 @@ export function addFrequency(date: Date, frequency: RecurringPaymentFrequency): 
   return next;
 }
 
-export interface RecurringScheduleResult {
+interface RecurringScheduleResult {
   /** Occurrence dates on or before today (inclusive) to create as transactions. */
   pastDates: string[];
   /** First occurrence strictly after today. */
